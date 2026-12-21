@@ -3,11 +3,11 @@
 export const ControlRouteSlice= createSlice({
   name: 'controleRoute',
   initialState: {
-    value: null
+    value: localStorage.getItem("userinfo")?JSON.parse(localStorage.getItem("userinfo")):null
   },
   reducers: {
     activeuser:(state, action) => {
-        state.value=state.payload
+        state.value=action.payload
         
     }
     

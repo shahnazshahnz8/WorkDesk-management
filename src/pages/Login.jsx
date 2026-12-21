@@ -96,6 +96,7 @@ const Login = () => {
       signInWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
           dispatch(activeuser(userCredential.user))
+          localStorage.setItem("userinfo",JSON.stringify(userCredential.user))
           console.log(userCredential.user)
           if (userCredential.user.emailVerified) {
             toast.success("Login successfull")
@@ -130,8 +131,10 @@ const Login = () => {
   const handlegoogle = () => {
     const provider = new GoogleAuthProvider();
     signInWithPopup(auth, provider)
-      .then((result) => {
-        navigate("/home")
+      .then((userCredential) => {
+        dispatch(activeuser(userCredential.user))
+         localStorage.setItem("userinfo",JSON.stringify(userCredential.user))
+        navigate("/home/dashboard")
       })
   }
   const handleSent = () => {
@@ -162,31 +165,10 @@ const Login = () => {
 
   return (
     <section className=' bg-[#f4f1fc] '>
-      {/* Brand panel */}
-      {/* <aside className='relative hidden overflow-hidden bg-[#241556] px-14 py-16 text-white lg:flex lg:flex-col lg:justify-between'>
-        <div className='absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#6031d7]/50 blur-3xl' />
-        <div className='absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-[#9b84ee]/30 blur-3xl' />
-
-        <p className='relative text-2xl font-extrabold tracking-tight'>WorkDesk</p>
-
-        <div className='relative'>
-          <div className='mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-2xl text-[#d9d3f2]'>
-            <FiLock />
-          </div>
-          <h2 className='max-w-md text-5xl font-extrabold leading-tight tracking-tight'>
-            Good to see you again.
-          </h2>
-          <p className='mt-6 max-w-sm text-lg text-[#d9d3f2]'>
-            Log in with your email or Google account to continue.
-          </p>
-        </div>
-
-        <p className='relative text-sm text-[#a99ddb]'>Forgot your password? Use the reset link on the form.</p>
-      </aside> */}
-
+      
       {/* Form panel */}
       <div className='flex h-screen items-center justify-center px-5 py-10'>
-        <div className='w-[600px]'>
+        <div className='w-150'>
           <h1 className='text-3xl font-extrabold tracking-tight text-[#241556]'>Login</h1>
           <p className='mt-2 mb-8 text-[#6b5fa8]'>Enter your email and password to continue.</p>
 

@@ -1,11 +1,12 @@
 import { TextField, Button } from '@mui/material'
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, GoogleAuthProvider, signInWithPopup, updateProfile } from "firebase/auth";
 import toast, { Toaster } from 'react-hot-toast';
 import { FiEye, FiEyeOff, FiCheckCircle } from "react-icons/fi";
 import { ColorRing } from 'react-loader-spinner';
 import { FcGoogle } from "react-icons/fc";
+import AvatarImage from '../assets/Avatar.png';
 
 const EMAIL_REGEX = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@.#$!%*?&])[A-Za-z\d@.#$!%*?&]{8,16}$/
@@ -85,15 +86,22 @@ const Registation = () => {
       setConfirmPasswordError("Password dosen't match")
     }
 
-    if (username && Email && Password && ConfirmPassword && PASSWORD_REGEX.test(Password) && Password === ConfirmPassword) {
+    if (username && Email && EMAIL_REGEX.test(Email) && Password && ConfirmPassword && PASSWORD_REGEX.test(Password) && Password === ConfirmPassword) {
       setLoader(true)
       createUserWithEmailAndPassword(auth, Email, Password)
         .then((userCredential) => {
           sendEmailVerification(auth.currentUser)
-          setTimeout(() => {
+          updateProfile(auth.currentUser, {
+            displayName: username,
+            photoURL: AvatarImage
+          })
+          .then(()=>{
+            toast.success("Registration successful");
+            setTimeout(() => {
             navigate("/login");
           }, 1000);
-          toast.success("Registration successful");
+          })
+          
         })
         .catch((error) => {
           setLoader(false)
@@ -128,30 +136,11 @@ const Registation = () => {
 
   return (
     <section className=' bg-[#f4f1fc] '>
-      {/* Brand panel */}
-      {/* <aside className='relative hidden overflow-hidden bg-[#241556] px-14 py-16 text-white lg:flex lg:flex-col lg:justify-between'>
-        <div className='absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#6031d7]/50 blur-3xl' />
-        <div className='absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-[#9b84ee]/30 blur-3xl' />
 
-        <p className='relative text-2xl font-extrabold tracking-tight'>WorkDesk</p>
-
-        <div className='relative'>
-          <h2 className='max-w-md text-5xl font-extrabold leading-tight tracking-tight'>
-            Create your account in a minute.
-          </h2>
-          <ul className='mt-10 space-y-4 text-lg text-[#d9d3f2]'>
-            <li className='flex items-center gap-3'><FiCheckCircle className='shrink-0 text-[#b9a8f5]' /> Verify with a link sent to your email</li>
-            <li className='flex items-center gap-3'><FiCheckCircle className='shrink-0 text-[#b9a8f5]' /> Or continue directly with Google</li>
-            <li className='flex items-center gap-3'><FiCheckCircle className='shrink-0 text-[#b9a8f5]' /> Reset your password any time</li>
-          </ul>
-        </div>
-
-        <p className='relative text-sm text-[#a99ddb]'>Already registered? Sign in to pick up where you left off.</p>
-      </aside> */}
 
       {/* Form panel */}
       <div className='flex h-screen items-center justify-center px-5 py-10'>
-        <div className='w-[600px]'>
+        <div className='w-150'>
           <h1 className='text-3xl font-extrabold tracking-tight text-[#241556]'>Sign up</h1>
           <p className='mt-2 mb-8 text-[#6b5fa8]'>Fill in your details to get started.</p>
 

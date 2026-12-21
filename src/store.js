@@ -3,7 +3,7 @@
 
 export const store = configureStore({
   reducer: {
-    controleRoute : ControlRouteSlice.reducer
+     controleRoute: ControlRouteSlice.reducer
 
   }
 })
