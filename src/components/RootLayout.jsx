@@ -18,11 +18,11 @@ const RootLayout = () => {
 
   },[])
   return (
-    <Grid container spacing={2}>
-        <Grid size={2}>
+    <Grid container >
+        <Grid size={2} >
           <Sidebar/>
         </Grid>
-        <Grid size={10}>
+        <Grid size={10} >
           <Outlet/>
         </Grid>
        

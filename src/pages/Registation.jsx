@@ -6,7 +6,10 @@ import toast, { Toaster } from 'react-hot-toast';
 import { FiEye, FiEyeOff, FiCheckCircle } from "react-icons/fi";
 import { ColorRing } from 'react-loader-spinner';
 import { FcGoogle } from "react-icons/fc";
-import AvatarImage from '../assets/Avatar.png';
+import AvatarImage from '../assets/avatar.jpg'
+import { FaImage } from "react-icons/fa6";
+const API_KEY = import.meta.env.VITE_IMGBB_API_KEY;
+console.log("API Key Loaded:", Boolean(API_KEY));
 
 const EMAIL_REGEX = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@.#$!%*?&])[A-Za-z\d@.#$!%*?&]{8,16}$/
@@ -48,6 +51,9 @@ const Registation = () => {
   const [showpassword, setShowPassword] = useState(false)
   const [showconfirmpassword, setShowConfirmPassword] = useState(false)
   const [loader, setLoader] = useState(false)
+  const [image, setImage] = useState(null)
+  const [imageURL, setImageURL] = useState("")
+  const previewURL = image ? URL.createObjectURL(image) : "";
 
   const handleUsername = (e) => {
     setUsername(e.target.value)
@@ -67,6 +73,8 @@ const Registation = () => {
   }
 
   const handlesignup = () => {
+    console.log("signup")
+
     if (!username) {
       setUsernameError("Enter your username")
     }
@@ -87,27 +95,72 @@ const Registation = () => {
     }
 
     if (username && Email && EMAIL_REGEX.test(Email) && Password && ConfirmPassword && PASSWORD_REGEX.test(Password) && Password === ConfirmPassword) {
-      setLoader(true)
+      setLoader(true);
+
       createUserWithEmailAndPassword(auth, Email, Password)
         .then((userCredential) => {
-          sendEmailVerification(auth.currentUser)
-          updateProfile(auth.currentUser, {
-            displayName: username,
-            photoURL: AvatarImage
-          })
-          .then(()=>{
-            toast.success("Registration successful");
-            setTimeout(() => {
-            navigate("/login");
-          }, 1000);
-          })
-          
+          if (image) {
+            const formData = new FormData();
+            formData.append("image", image);
+
+            fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, {
+              method: "POST",
+              body: formData,
+            })
+              .then((response) => response.json())
+              .then((data) => {
+                if (data.success) {
+                  updateProfile(auth.currentUser, {
+                    displayName: username,
+                    photoURL: data.data.url,
+                  })
+                    .then(() => {
+                      sendEmailVerification(auth.currentUser)
+                        .then(() => {
+                          toast.success("Registration successful");
+
+
+
+                          setLoader(false);
+
+                          setTimeout(() => {
+                            navigate("/login");
+                          }, 1000);
+                        })
+
+                    })
+
+                }
+
+
+
+              })
+
+          } else {
+            updateProfile(auth.currentUser, {
+              displayName: username,
+            })
+              .then(() => {
+                sendEmailVerification(auth.currentUser)
+                  .then(() => {
+                    toast.success("Registration successful");
+
+
+
+                    setLoader(false);
+
+                    setTimeout(() => {
+                      navigate("/login");
+                    }, 1000);
+                  })
+
+              })
+
+          }
         })
         .catch((error) => {
-          setLoader(false)
-          if (error.code.includes("already-in-use")) {
-            toast.error("Account already exist. Please login");
-          }
+          toast.error("Registration failed");
+          setLoader(false);
         });
     }
   }
@@ -138,6 +191,8 @@ const Registation = () => {
     <section className=' bg-[#f4f1fc] '>
 
 
+
+
       {/* Form panel */}
       <div className='flex h-screen items-center justify-center px-5 py-10'>
         <div className='w-150'>
@@ -145,6 +200,48 @@ const Registation = () => {
           <p className='mt-2 mb-8 text-[#6b5fa8]'>Fill in your details to get started.</p>
 
           <div className='flex flex-col gap-y-5'>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-[#241556]">
+                Profile Image
+              </label>
+
+              <div className="flex items-center gap-3 rounded-xl border border-[#d9d3f2] bg-white px-3 py-2 hover:border-[#9b84ee] ">
+
+                <label
+                  htmlFor="profileImage"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#6031d7] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4d24b3]"
+                >
+                  <FaImage className="text-lg" />
+                  Choose Image
+                </label>
+
+                <input
+                  id="profileImage"
+                  type="file"
+                  accept="image/*"
+                  className='hidden '
+                  onChange={(e) => setImage(e.target.files[0])}
+                />
+                {previewURL && (
+                  <img
+                    src={previewURL}
+                    alt="Profile Preview"
+                    className="mt-3 h-20 w-20 rounded-full object-cover"
+                  />
+                )}
+
+                <div className="h-10 w-px bg-[#c9bdf0]"></div>
+
+                <p className="truncate text-sm text-[#6b5fa8]">
+                  {image ? image.name : "No file chosen"}
+                </p>
+
+              </div>
+            </div>
+
+
+
             <TextField onChange={handleUsername} label="Username" variant="outlined" fullWidth sx={fieldSx} />
             {usernameError && <ErrorText>{usernameError}</ErrorText>}
 

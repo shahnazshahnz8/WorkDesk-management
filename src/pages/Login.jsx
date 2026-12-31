@@ -101,7 +101,7 @@ const Login = () => {
           if (userCredential.user.emailVerified) {
             toast.success("Login successfull")
             setTimeout(() => {
-              navigate("/home")
+              navigate("/home/dashboard")
             }, 1000)
           } else {
             setLoader(false)
